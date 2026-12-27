@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Gocial",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Gocial 1.0.1",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "com.gocial.app"
+}
