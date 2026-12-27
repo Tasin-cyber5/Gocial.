@@ -1,0 +1,2077 @@
+
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gocial | Jindad Group Social Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Hind Siliguri', 'Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: #05070d;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(57, 181, 0, 0.12), transparent 36%),
+                radial-gradient(circle at 88% 85%, rgba(0, 180, 238, 0.14), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.45), transparent 72%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(13, 18, 30, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-strong {
+            background: rgba(9, 13, 24, 0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+        }
+        .gocial-grad { background: linear-gradient(135deg, #39B500 0%, #00B4EE 100%); }
+        .gocial-logo-wrap {
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            display: inline-flex;
+            align-items: baseline;
+            user-select: none;
+        }
+        .gocial-go { color: #39B500; }
+        .gocial-cial { color: #00B4EE; }
+        @keyframes splashPop {
+            0% { opacity: 0; transform: scale(0.84); }
+            55% { opacity: 1; transform: scale(1.04); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-splash { animation: splashPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        #splash-screen { transition: opacity 0.4s ease, visibility 0.4s ease; }
+        #splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .reels-container { scroll-snap-type: y mandatory; overflow-y: scroll; height: calc(100vh - 140px); }
+        .reel-item { scroll-snap-align: start; height: calc(100vh - 140px); }
+        .modal-bg {
+            position: fixed; inset: 0; z-index: 60;
+            background: rgba(2, 6, 14, 0.85);
+            backdrop-filter: blur(12px);
+            display: none; align-items: center; justify-content: center;
+            padding: 1rem;
+        }
+        .modal-bg.open { display: flex; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeUp { animation: fadeUp 0.24s ease-out forwards; }
+        @keyframes floatHeart {
+            0% { opacity: 1; transform: translateY(0) scale(0.9); }
+            100% { opacity: 0; transform: translateY(-160px) scale(1.5) rotate(12deg); }
+        }
+        .floating-heart { position: absolute; bottom: 20px; animation: floatHeart 1.8s ease-out forwards; pointer-events: none; }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center p-6">
+        <div class="animate-splash text-center">
+            <div class="gocial-logo-wrap text-6xl sm:text-7xl tracking-tight">
+                <span class="gocial-go">Go</span><span class="gocial-cial">cial</span>
+            </div>
+            <p class="mt-4 text-xs font-bold tracking-[0.28em] uppercase text-slate-400">by Jindad Group</p>
+        </div>
+        <div class="mt-10 w-36 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full w-full gocial-grad animate-pulse"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-box" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs w-full px-2 pointer-events-none"></div>
+
+    <!-- Auth Screen -->
+    <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-strong rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/10">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="gocial-logo-wrap text-4xl">
+                        <span class="gocial-go">Go</span><span class="gocial-cial">cial</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 tracking-widest uppercase mt-1">by Jindad Group</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="cloud-status-auth" class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold">Persistent</span>
+                    <button onclick="toggleLang()" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400 cursor-pointer">
+                        <span class="lang-btn-text">EN</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950/90 border border-slate-800 mb-5">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-white cursor-pointer" data-i18n="signIn">সাইন ইন</button>
+                <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-xl text-xs font-bold text-slate-400 cursor-pointer" data-i18n="signUp">সাইন আপ</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-3">
+                <div id="signup-name-wrap" class="hidden">
+                    <label class="text-[11px] text-slate-400 block mb-1" data-i18n="displayName">আপনার নাম</label>
+                    <input id="inp-name" type="text" placeholder="e.g. Tasin Ahmed" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1" data-i18n="usernameLabel">ইউনিক ইউজারনেম (@username)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-slate-500 font-bold">@</span>
+                        <input id="inp-username" type="text" required placeholder="tasin_bd" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,'')" class="w-full pl-8 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                    </div>
+                </div>
+                <div id="signup-email-wrap" class="hidden">
+                    <label class="text-[11px] text-slate-400 block mb-1" data-i18n="recoveryEmail">রিকভারি ইমেইল (ঐচ্ছিক)</label>
+                    <input id="inp-email" type="email" placeholder="recovery@example.com (optional)" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1" data-i18n="password">পাসওয়ার্ড (স্পেস সহ হুবহু মিলতে হবে)</label>
+                    <div class="relative">
+                        <input id="inp-password" type="password" required placeholder="••••••••" class="w-full px-4 pr-11 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                        <button type="button" onclick="togglePassVisibility('inp-password', this)" class="absolute right-3 top-3 text-slate-400 hover:text-sky-400 cursor-pointer">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="auth-error-box" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold"></div>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl gocial-grad text-slate-950 font-black text-sm hover:brightness-110 transition shadow-lg cursor-pointer" data-i18n="loginBtn">
+                    Gocial-এ প্রবেশ করুন
+                </button>
+            </form>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-800"></div></div>
+                <div class="relative flex justify-center text-[10px]"><span class="px-2.5 bg-[#090d18] text-slate-400 uppercase" data-i18n="or">অথবা</span></div>
+            </div>
+
+            <button onclick="loginWithGoogle()" class="w-full py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-2.5 transition cursor-pointer">
+                <i class="fa-brands fa-google text-rose-500"></i>
+                <span data-i18n="googleBtn">Google দিয়ে সাইন ইন</span>
+            </button>
+
+            <div class="mt-4 flex items-center justify-between text-[10px] text-slate-500">
+                <span>অফিশিয়াল: <span class="text-sky-400 font-mono">@gocial</span> • <span class="text-emerald-400 font-mono">@tasin</span></span>
+                <button type="button" onclick="openAdminGateModal()" class="text-amber-300 hover:underline font-semibold cursor-pointer">Admin Gate</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main App Shell -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col max-w-2xl mx-auto border-x border-white/5 bg-[#05070d]/90">
+        <header class="sticky top-0 z-30 glass px-4 py-3 flex items-center justify-between border-b border-white/10">
+            <div class="flex items-center gap-2.5">
+                <h1 class="gocial-logo-wrap text-2xl sm:text-3xl cursor-pointer" onclick="switchTab('feed')">
+                    <span class="gocial-go">Go</span><span class="gocial-cial">cial</span>
+                </h1>
+                <span id="cloud-status-top" class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold">Persistent</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openLiveModal()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-black flex items-center gap-1.5 shadow-lg cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE</span>
+                </button>
+                <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-sky-400 cursor-pointer">
+                    <span class="lang-btn-text">EN</span>
+                </button>
+                <button onclick="openCreatePost()" class="w-9 h-9 rounded-xl gocial-grad text-slate-950 flex items-center justify-center font-black shadow-lg cursor-pointer" title="Create Post">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 pb-24">
+            <!-- Feed -->
+            <section id="view-feed" class="p-3 sm:p-4 space-y-4">
+                <div id="stories-strip" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2 border-b border-white/5"></div>
+                <div id="feed-list" class="space-y-5"></div>
+            </section>
+
+            <!-- Explore -->
+            <section id="view-explore" class="hidden p-4 space-y-4">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                    <input id="search-input" type="text" oninput="renderExplore()" placeholder="ইউজারনেম বা নাম খুঁজুন..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div id="explore-users" class="space-y-2.5"></div>
+            </section>
+
+            <!-- Reels -->
+            <section id="view-reels" class="hidden">
+                <div id="reels-container" class="reels-container no-scrollbar"></div>
+            </section>
+
+            <!-- DM -->
+            <section id="view-dm" class="hidden p-4 space-y-4">
+                <div id="dm-list-view">
+                    <h2 class="text-lg font-black mb-3 flex items-center justify-between">
+                        <span data-i18n="messages">মেসেজ (DM)</span>
+                        <span class="text-[11px] font-normal text-slate-400" data-i18n="liveSync">রিয়েল-টাইম সিঙ্ক</span>
+                    </h2>
+                    <div id="dm-threads" class="space-y-2.5"></div>
+                </div>
+                <div id="dm-chat-view" class="hidden flex flex-col h-[calc(100vh-175px)]">
+                    <div class="glass rounded-2xl p-3 flex items-center justify-between mb-3 border border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="closeChat()" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-300 flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <img id="chat-peer-avatar" src="https://placehold.co/80x80/0ea5e9/ffffff?text=U" class="w-9 h-9 rounded-full object-cover border border-sky-400/50">
+                            <div class="leading-tight">
+                                <div class="text-xs font-bold flex items-center gap-1" id="chat-peer-name">User</div>
+                                <div class="text-[10px] text-emerald-400" id="chat-peer-status">● Online</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openReportModal(state.activeChatPeer?.uid, 'user')" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-rose-400 border border-slate-700 flex items-center justify-center cursor-pointer" title="Report User">
+                                <i class="fa-solid fa-flag text-xs"></i>
+                            </button>
+                            <button onclick="startCall('audio')" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-sky-500/20 text-sky-400 border border-slate-700 flex items-center justify-center cursor-pointer" title="Audio Call">
+                                <i class="fa-solid fa-phone text-xs"></i>
+                            </button>
+                            <button onclick="startCall('video')" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-pink-500/20 text-pink-400 border border-slate-700 flex items-center justify-center cursor-pointer" title="Video Call">
+                                <i class="fa-solid fa-video text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2.5 px-1 pb-3 no-scrollbar"></div>
+                    <form onsubmit="sendMessage(event)" class="flex items-center gap-2 pt-2 border-t border-white/10">
+                        <input id="chat-input" type="text" placeholder="মেসেজ লিখুন..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-400">
+                        <button type="submit" class="w-11 h-11 rounded-2xl gocial-grad text-slate-950 font-black flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Profile -->
+            <section id="view-profile" class="hidden p-4 space-y-5">
+                <div class="glass rounded-3xl p-5 border border-white/10">
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <img id="prof-avatar" src="https://placehold.co/120x120/39B500/ffffff?text=G" class="w-20 h-20 rounded-full object-cover border-2 border-sky-400">
+                            <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full gocial-grad text-slate-950 flex items-center justify-center text-xs cursor-pointer shadow-lg">
+                                <i class="fa-solid fa-camera"></i>
+                                <input type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)">
+                            </label>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h2 id="prof-name" class="text-lg font-black text-white">Name</h2>
+                                <span id="prof-badge"></span>
+                            </div>
+                            <p id="prof-username" class="text-xs text-sky-400 font-semibold">@username</p>
+                            <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+                                <div>
+                                    <div id="prof-posts-count" class="text-sm font-black">0</div>
+                                    <div class="text-[10px] text-slate-400" data-i18n="posts">পোস্ট</div>
+                                </div>
+                                <div>
+                                    <div id="prof-followers" class="text-sm font-black">0</div>
+                                    <div class="text-[10px] text-slate-400" data-i18n="followers">ফলোয়ার</div>
+                                </div>
+                                <div>
+                                    <div id="prof-following" class="text-sm font-black">0</div>
+                                    <div class="text-[10px] text-slate-400" data-i18n="following">ফলোয়িং</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="prof-bio" class="text-xs text-slate-300 mt-4 leading-relaxed"></p>
+                    <div class="grid grid-cols-2 gap-2.5 mt-4">
+                        <button onclick="openEditProfile()" class="py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white cursor-pointer" data-i18n="editProfile">প্রোফাইল এডিট</button>
+                        <button onclick="logout()" class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-400 cursor-pointer" data-i18n="logout">লগ আউট</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3" data-i18n="myPosts">আমার পোস্টসমূহ</h3>
+                    <div id="prof-grid" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+            </section>
+
+            <!-- Admin Dashboard (@gocial) -->
+            <section id="view-admin" class="hidden p-4 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-black flex items-center gap-2 flex-wrap">
+                            <span class="gocial-logo-wrap text-2xl"><span class="gocial-go">Go</span><span class="gocial-cial">cial</span></span>
+                            <span class="text-white text-base">Admin Panel</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Official Status, Followers Control, Search, Ads & Moderation</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 text-[10px] font-bold">OFFICIAL</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div class="glass rounded-2xl p-3 text-center">
+                        <div id="adm-total-users" class="text-xl font-black text-sky-400">0</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Users</div>
+                    </div>
+                    <div class="glass rounded-2xl p-3 text-center">
+                        <div id="adm-verified-users" class="text-xl font-black text-cyan-400">0</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Official/Ver</div>
+                    </div>
+                    <div class="glass rounded-2xl p-3 text-center">
+                        <div id="adm-total-posts" class="text-xl font-black text-pink-400">0</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Posts</div>
+                    </div>
+                    <div class="glass rounded-2xl p-3 text-center">
+                        <div id="adm-reports-count" class="text-xl font-black text-amber-400">0</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Reports</div>
+                    </div>
+                    <div class="glass rounded-2xl p-3 text-center">
+                        <div id="adm-banned-users" class="text-xl font-black text-rose-400">0</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Banned</div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-4 border border-rose-500/30 space-y-3">
+                    <h3 class="text-sm font-black flex items-center gap-2 text-rose-300">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>User Reports Queue</span>
+                    </h3>
+                    <div id="adm-reports-list" class="space-y-2 max-h-56 overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <div class="glass rounded-2xl p-4 border border-sky-400/35 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-black flex items-center gap-2">
+                                <i class="fa-solid fa-bullhorn text-sky-400"></i>
+                                <span>Sponsored Ads / অ্যাড ম্যানেজার</span>
+                            </h3>
+                            <p class="text-[10px] text-slate-400">ফিড এবং রিলসে ছবি বা ভিডিও স্পনসরড অ্যাড যুক্ত করুন</p>
+                        </div>
+                        <span id="adm-ads-count" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold">0 Active</span>
+                    </div>
+                    <form id="ad-form" onsubmit="createSponsoredAd(event)" class="space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="ad-title" type="text" required placeholder="ব্র্যান্ড বা অ্যাডের নাম" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                            <select id="ad-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                                <option value="image">Image Ad (ছবি)</option>
+                                <option value="video">Video Ad (ভিডিও)</option>
+                            </select>
+                        </div>
+                        <input id="ad-url" type="url" placeholder="ছবি বা ভিডিওর URL (অথবা নিচে ফাইল আপলোড করুন)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                        <label class="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl border border-dashed border-slate-600 hover:border-sky-400 text-xs text-slate-300 cursor-pointer transition">
+                            <i class="fa-solid fa-upload text-sky-400"></i>
+                            <span id="ad-file-label">অ্যাডের ছবি বা ভিডিও আপলোড করুন</span>
+                            <input id="ad-file" type="file" accept="image/*,video/*" class="hidden" onchange="handleAdFileSelect(event)">
+                        </label>
+                        <textarea id="ad-caption" rows="2" placeholder="অ্যাড ক্যাপশন (ঐচ্ছিক)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="ad-cta-text" type="text" placeholder="বাটন টেক্সট (e.g. Shop Now)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                            <input id="ad-cta-link" type="url" placeholder="CTA লিংক URL (https://...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                        </div>
+                        <button type="submit" id="btn-add-ad" class="w-full py-2.5 rounded-xl gocial-grad text-slate-950 font-black text-xs cursor-pointer">+ Publish Sponsored Ad</button>
+                    </form>
+                    <div id="adm-ads-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <div class="glass rounded-2xl p-4 border border-white/10 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="text-sm font-black">User Management (Official & Followers)</h3>
+                        <div class="relative flex-1 min-w-[180px] max-w-xs">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                            <input id="adm-user-search" type="text" oninput="renderAdmin()" placeholder="Search @username or name..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                        </div>
+                    </div>
+                    <div id="adm-users-list" class="space-y-2.5 max-h-96 overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <div class="glass rounded-2xl p-4 border border-white/10">
+                    <h3 class="text-sm font-black mb-3">Chat Moderation Viewer</h3>
+                    <div id="adm-chats-list" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Nav -->
+        <nav class="fixed bottom-2.5 left-1/2 -translate-x-1/2 w-[96%] max-w-xl z-30 glass-strong rounded-2xl border border-white/15 px-2 py-2 flex items-center justify-around shadow-2xl">
+            <button onclick="switchTab('feed')" id="nav-feed" class="nav-btn flex flex-col items-center gap-0.5 text-sky-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navHome">হোম</span>
+            </button>
+            <button onclick="switchTab('explore')" id="nav-explore" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-compass text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navExplore">খুঁজুন</span>
+            </button>
+            <button onclick="switchTab('reels')" id="nav-reels" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-clapperboard text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navReels">রিলস</span>
+            </button>
+            <button onclick="openLiveModal()" class="nav-btn flex flex-col items-center gap-0.5 text-rose-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-tower-broadcast text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navLive">লাইভ</span>
+            </button>
+            <button onclick="switchTab('dm')" id="nav-dm" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-comment-dots text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navDM">চ্যাট</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[9px] font-bold" data-i18n="navProfile">প্রোফাইল</span>
+            </button>
+            <button onclick="switchTab('admin')" id="nav-admin" class="hidden nav-btn flex flex-col items-center gap-0.5 text-amber-400 cursor-pointer px-2 py-1">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+                <span class="text-[9px] font-bold">Admin</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Live Modal -->
+    <div id="modal-live" class="modal-bg">
+        <div class="glass-strong max-w-md w-full rounded-3xl overflow-hidden border border-rose-500/40 animate-fadeUp flex flex-col max-h-[90vh]">
+            <div class="p-3 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> LIVE
+                    </span>
+                    <span class="text-xs font-bold text-slate-200"><i class="fa-solid fa-eye text-sky-400 mr-1"></i><span id="live-viewers">1</span></span>
+                </div>
+                <button onclick="stopLive()" class="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold cursor-pointer">End Live</button>
+            </div>
+            <div class="relative bg-black h-72 flex items-center justify-center overflow-hidden">
+                <video id="live-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <div id="live-hearts-layer" class="absolute inset-0 pointer-events-none"></div>
+                <div id="live-status-text" class="absolute top-3 left-3 text-[10px] px-2.5 py-1 rounded-full bg-black/60 text-emerald-300 font-semibold">Camera starting...</div>
+            </div>
+            <div class="p-3 space-y-2.5 bg-slate-950/90">
+                <div id="live-comments" class="h-28 overflow-y-auto space-y-1.5 no-scrollbar text-xs"></div>
+                <form onsubmit="sendLiveComment(event)" class="flex items-center gap-2">
+                    <input id="live-comment-input" type="text" placeholder="লাইভ কমেন্ট লিখুন..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                    <button type="button" onclick="sendLiveHeart()" class="w-9 h-9 rounded-xl bg-pink-500/20 text-pink-400 border border-pink-500/40 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-heart"></i></button>
+                    <button type="submit" class="px-3 py-2 rounded-xl gocial-grad text-slate-950 font-black text-xs cursor-pointer">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="modal-share" class="modal-bg">
+        <div class="glass-strong max-w-sm w-full rounded-3xl p-5 border border-white/15 animate-fadeUp space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black">শেয়ার করুন (Share)</h3>
+                <button onclick="closeModal('modal-share')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <a id="share-whatsapp" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer"><i class="fa-brands fa-whatsapp text-2xl"></i> WhatsApp</a>
+                <a id="share-facebook" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer"><i class="fa-brands fa-facebook text-2xl"></i> Facebook</a>
+                <button onclick="copyShareLink()" class="p-3 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-link text-2xl"></i> Copy Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="modal-report" class="modal-bg">
+        <div class="glass-strong max-w-sm w-full rounded-3xl p-5 border border-rose-500/35 animate-fadeUp space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-rose-300 flex items-center gap-2"><i class="fa-solid fa-flag"></i> রিপোর্ট করুন</h3>
+                <button onclick="closeModal('modal-report')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="submitReport(event)" class="space-y-3">
+                <p id="report-target-label" class="text-xs text-slate-400"></p>
+                <select id="report-reason" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <option value="Spam / স্প্যাম">Spam / স্প্যাম</option>
+                    <option value="Harassment / হয়রানি">Harassment / হয়রানি</option>
+                    <option value="Fake Account / ভুয়া আইডি">Fake Account / ভুয়া আইডি</option>
+                    <option value="Inappropriate Content / অনুপযুক্ত কনটেন্ট">Inappropriate Content / অনুপযুক্ত কনটেন্ট</option>
+                    <option value="Other / অন্যান্য">Other / অন্যান্য</option>
+                </select>
+                <textarea id="report-note" rows="2" placeholder="বিস্তারিত লিখুন (ঐচ্ছিক)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Gate Modal -->
+    <div id="modal-admin-gate" class="modal-bg">
+        <div class="glass-strong max-w-sm w-full rounded-3xl p-5 border border-amber-400/40 animate-fadeUp">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-black text-amber-300 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i><span>@gocial Admin Gate</span></h3>
+                <button onclick="closeModal('modal-admin-gate')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="submitAdminGate(event)" class="space-y-3">
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Admin Handle</label>
+                    <input type="text" value="@gocial" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-sky-400 font-mono">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Secret Password (exact match)</label>
+                    <input id="gate-password" type="password" required placeholder="Enter official password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <p id="gate-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+                <button type="submit" class="w-full py-3 rounded-xl gocial-grad text-slate-950 font-black text-sm cursor-pointer">Verify & Enter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div id="modal-create" class="modal-bg">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-5 border border-white/10 animate-fadeUp">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-black" data-i18n="createPost">নতুন পোস্ট তৈরি করুন</h3>
+                <button onclick="closeModal('modal-create')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3">
+                <label class="block w-full border-2 border-dashed border-slate-700 hover:border-sky-400 rounded-2xl p-5 text-center cursor-pointer transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-400 mb-2"></i>
+                    <div class="text-xs font-bold text-slate-200" data-i18n="uploadMedia">ছবি বা শর্ট ভিডিও (Reel) সিলেক্ট করুন</div>
+                    <div class="text-[10px] text-emerald-300 mt-1">IndexedDB + Storage-এ স্থায়ীভাবে সেভ হবে</div>
+                    <input id="post-file" type="file" accept="image/*,video/*" class="hidden" onchange="previewPostMedia(event)">
+                </label>
+                <div id="post-preview" class="hidden rounded-2xl overflow-hidden bg-slate-950 max-h-56 flex items-center justify-center"></div>
+                <textarea id="post-caption" rows="3" placeholder="ক্যাপশন লিখুন..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+                <button id="btn-publish" onclick="publishPost()" class="w-full py-3 rounded-xl gocial-grad text-slate-950 font-black text-sm cursor-pointer" data-i18n="publishBtn">পোস্ট করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div id="modal-comments" class="modal-bg">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-5 border border-white/10 max-h-[80vh] flex flex-col animate-fadeUp">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+                <h3 class="text-sm font-black" data-i18n="comments">কমেন্টস</h3>
+                <button onclick="closeModal('modal-comments')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <div id="comments-list" class="flex-1 overflow-y-auto space-y-2.5 mb-3 no-scrollbar"></div>
+            <form onsubmit="submitComment(event)" class="flex gap-2">
+                <input id="comment-input" type="text" required placeholder="কমেন্ট লিখুন..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-sky-400">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs cursor-pointer">Post</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="modal-edit-profile" class="modal-bg">
+        <div class="glass-strong max-w-sm w-full rounded-3xl p-5 border border-white/10 animate-fadeUp">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-black" data-i18n="editProfile">প্রোফাইল এডিট</h3>
+                <button onclick="closeModal('modal-edit-profile')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-[11px] text-slate-400">Display Name</label>
+                    <input id="edit-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400">Bio</label>
+                    <textarea id="edit-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+                </div>
+                <button onclick="saveProfileEdits()" class="w-full py-3 rounded-xl gocial-grad text-slate-950 font-black text-sm cursor-pointer">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Edit Name Modal -->
+    <div id="modal-admin-edit-name" class="modal-bg">
+        <div class="glass-strong max-w-sm w-full rounded-3xl p-5 border border-white/10 animate-fadeUp">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-black">Edit User Name</h3>
+                <button onclick="closeModal('modal-admin-edit-name')" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3">
+                <p id="adm-edit-target" class="text-xs text-sky-400 font-semibold">@user</p>
+                <input id="adm-edit-name-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                <button onclick="confirmAdminEditName()" class="w-full py-3 rounded-xl gocial-grad text-slate-950 font-black text-sm cursor-pointer">Update Name</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Modal -->
+    <div id="modal-call" class="modal-bg">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-5 border border-sky-400/40 text-center space-y-4 animate-fadeUp">
+            <div class="flex items-center justify-between">
+                <span id="call-type-lbl" class="text-xs font-bold text-sky-400 uppercase tracking-wider">VIDEO CALL</span>
+                <span id="call-status-lbl" class="text-[11px] text-emerald-400 font-semibold">Connecting...</span>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-slate-950 h-64 flex items-center justify-center border border-slate-800">
+                <video id="remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                <video id="local-video" autoplay playsinline muted class="absolute bottom-3 right-3 w-24 h-32 rounded-xl object-cover border-2 border-sky-400 bg-slate-900"></video>
+                <div id="audio-call-avatar" class="hidden flex-col items-center gap-2">
+                    <div class="w-20 h-20 rounded-full gocial-grad flex items-center justify-center text-slate-950 font-black text-3xl animate-pulse">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <div id="call-peer-title" class="text-sm font-bold text-white">Calling...</div>
+                </div>
+            </div>
+            <div class="flex items-center justify-center gap-4">
+                <button onclick="toggleMute()" id="btn-mute" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-microphone"></i></button>
+                <button onclick="toggleCamera()" id="btn-cam" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-video"></i></button>
+                <button onclick="endCall()" class="w-14 h-12 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-phone-slash"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK v13.5.1 Modular ESM -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+        import {
+            getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+            signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged,
+            setPersistence, browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, deleteDoc,
+            collection, onSnapshot, query, orderBy, arrayUnion, arrayRemove, increment
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+        import {
+            getStorage, ref, uploadBytes, getDownloadURL
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSYBSq6vw6u7pGm5pQGD3t2Bv1h2u9hco",
+            authDomain: "tasin-ad8b9.firebaseapp.com",
+            projectId: "tasin-ad8b9",
+            storageBucket: "tasin-ad8b9.firebasestorage.app",
+            messagingSenderId: "767752530870",
+            appId: "1:767752530870:web:fc3ca363e27ef6c0f6ef17",
+            measurementId: "G-693QVSQZRY"
+        };
+
+        const OFFICIAL_ADMIN_HANDLE = 'gocial';
+        const OFFICIAL_ADMIN_UID = 'admin_gocial';
+        const OFFICIAL_ADMIN_EMAIL = 'admin@gocial.app';
+        const OFFICIAL_ADMIN_SECRET = 'Gocial?is-here';
+        const OFFICIAL_TASIN_HANDLE = 'tasin';
+        const OFFICIAL_TASIN_UID = 'official_tasin';
+
+        // IndexedDB persistent media storage (avoids expired blob URLs & blank post cards)
+        const IDB_NAME = 'gocial_media_idb_v2';
+        const IDB_STORE = 'media_blobs';
+        let idbPromise = null;
+        function openMediaDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve) => {
+                try {
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (_) { resolve(null); }
+            });
+            return idbPromise;
+        }
+        async function idbPutMedia(key, blob) {
+            const db = await openMediaDB();
+            if (!db) return false;
+            return new Promise((resolve) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(blob, key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            });
+        }
+        async function idbGetMedia(key) {
+            const db = await openMediaDB();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const req = tx.objectStore(IDB_STORE).get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        }
+        function compressImageToDataUrl(file, maxW = 900, quality = 0.78) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxW / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(ev.target.result);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+        const blobUrlCache = {};
+        async function resolveMediaUrl(rawUrl) {
+            if (!rawUrl) return '';
+            if (rawUrl.startsWith('blob:')) return '';
+            if (!rawUrl.startsWith('idb://')) return rawUrl;
+            const key = rawUrl.replace('idb://', '');
+            if (blobUrlCache[key]) return blobUrlCache[key];
+            const blob = await idbGetMedia(key);
+            if (!blob) return '';
+            const url = URL.createObjectURL(blob);
+            blobUrlCache[key] = url;
+            return url;
+        }
+        async function hydrateAllMedia() {
+            const nodes = document.querySelectorAll('[data-media-src]');
+            for (const el of nodes) {
+                const raw = el.getAttribute('data-media-src') || '';
+                if (raw.startsWith('idb://')) {
+                    const realUrl = await resolveMediaUrl(raw);
+                    if (realUrl && el.src !== realUrl) el.src = realUrl;
+                }
+            }
+        }
+
+        const i18n = {
+            bn: {
+                signIn: "সাইন ইন", signUp: "সাইন আপ", displayName: "আপনার নাম",
+                usernameLabel: "ইউনিক ইউজারনেম (@username)", recoveryEmail: "রিকভারি ইমেইল (ঐচ্ছিক)",
+                password: "পাসওয়ার্ড (স্পেস সহ হুবহু মিলতে হবে)", loginBtn: "Gocial-এ প্রবেশ করুন", or: "অথবা",
+                googleBtn: "Google দিয়ে সাইন ইন", messages: "মেসেজ (DM)", liveSync: "রিয়েল-টাইম সিঙ্ক",
+                posts: "পোস্ট", followers: "ফলোয়ার", following: "ফলোয়িং",
+                editProfile: "প্রোফাইল এডিট", logout: "লগ আউট", myPosts: "আমার পোস্টসমূহ",
+                navHome: "হোম", navExplore: "খুঁজুন", navReels: "রিলস", navLive: "লাইভ", navDM: "চ্যাট", navProfile: "প্রোফাইল",
+                createPost: "নতুন পোস্ট তৈরি করুন", uploadMedia: "ছবি বা শর্ট ভিডিও (Reel) সিলেক্ট করুন",
+                publishBtn: "পোস্ট করুন", comments: "কমেন্টস"
+            },
+            en: {
+                signIn: "Sign In", signUp: "Sign Up", displayName: "Display Name",
+                usernameLabel: "Unique Username (@username)", recoveryEmail: "Recovery Email (Optional)",
+                password: "Password (exact match incl. spaces)", loginBtn: "Enter Gocial", or: "OR",
+                googleBtn: "Sign in with Google", messages: "Messages (DM)", liveSync: "Real-Time Sync",
+                posts: "Posts", followers: "Followers", following: "Following",
+                editProfile: "Edit Profile", logout: "Log Out", myPosts: "My Posts",
+                navHome: "Home", navExplore: "Explore", navReels: "Reels", navLive: "Live", navDM: "DM", navProfile: "Profile",
+                createPost: "Create New Post", uploadMedia: "Select Photo or Short Video (Reel)",
+                publishBtn: "Publish", comments: "Comments"
+            }
+        };
+
+        const LS_USERS = 'gocial_ls_users_v6';
+        const LS_POSTS = 'gocial_ls_posts_v6';
+        const LS_CHATS = 'gocial_ls_chats_v6';
+        const LS_ADS = 'gocial_ls_ads_v6';
+        const LS_REPORTS = 'gocial_ls_reports_v6';
+        const LS_PASS_MAP = 'gocial_ls_pass_v6';
+        const LS_SESSION = 'gocial_ls_session_v6';
+        const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('gocial_sync_v6') : null;
+
+        const DEFAULT_GOCIAL = {
+            uid: OFFICIAL_ADMIN_UID,
+            username: OFFICIAL_ADMIN_HANDLE,
+            name: 'Gocial Official',
+            email: OFFICIAL_ADMIN_EMAIL,
+            bio: 'Official Gocial Platform by Jindad Group. Connect, Go Live, Share Reels & Chat.',
+            avatar: 'https://placehold.co/150x150/39B500/ffffff?text=Go',
+            followersCount: 10000,
+            following: [OFFICIAL_TASIN_UID],
+            followers: [],
+            verified: true,
+            official: true,
+            banned: false,
+            online: true,
+            provider: 'official-gate'
+        };
+
+        const DEFAULT_TASIN = {
+            uid: OFFICIAL_TASIN_UID,
+            username: OFFICIAL_TASIN_HANDLE,
+            name: 'Tasin',
+            email: 'tasin@jindad.gg',
+            bio: 'Official Account • Founder @ Jindad Group',
+            avatar: 'https://placehold.co/150x150/00B4EE/ffffff?text=T',
+            followersCount: 5200,
+            following: [OFFICIAL_ADMIN_UID],
+            followers: [],
+            verified: true,
+            official: true,
+            banned: false,
+            online: true,
+            provider: 'official'
+        };
+
+        const state = {
+            lang: 'bn',
+            authTab: 'login',
+            cloudReady: false,
+            app: null, auth: null, db: null, storage: null, analytics: null,
+            currentUser: null,
+            isAdmin: false,
+            users: [],
+            posts: [],
+            ads: [],
+            reports: [],
+            chats: {},
+            activeChatPeer: null,
+            activePostForComment: null,
+            selectedMediaFile: null,
+            selectedAdFile: null,
+            editTargetUid: null,
+            shareTargetUrl: '',
+            shareTargetText: '',
+            reportTarget: null,
+            liveStream: null,
+            liveTimer: null,
+            unsubPosts: null, unsubUsers: null, unsubAds: null, unsubReports: null, unsubChat: null,
+            pc: null, localStream: null, muted: false, camOff: false
+        };
+
+        function getProtectedOfficialUids() {
+            const set = new Set([OFFICIAL_ADMIN_UID, OFFICIAL_TASIN_UID]);
+            state.users.forEach(u => {
+                if (u.official || u.username === OFFICIAL_ADMIN_HANDLE || u.username === OFFICIAL_TASIN_HANDLE) {
+                    set.add(u.uid);
+                }
+            });
+            return set;
+        }
+
+        function ensureOfficialAccountsAndAutoFollow(user) {
+            if (!state.users.some(u => u.username === OFFICIAL_ADMIN_HANDLE)) state.users.unshift({ ...DEFAULT_GOCIAL });
+            if (!state.users.some(u => u.username === OFFICIAL_TASIN_HANDLE)) state.users.splice(1, 0, { ...DEFAULT_TASIN });
+            if (!user) return;
+            user.following = Array.isArray(user.following) ? user.following : [];
+            const protectedUids = getProtectedOfficialUids();
+            protectedUids.forEach((offUid) => {
+                if (user.uid !== offUid && !user.following.includes(offUid)) {
+                    user.following.push(offUid);
+                    const target = state.users.find(x => x.uid === offUid);
+                    if (target) target.followersCount = (target.followersCount || 0) + 1;
+                }
+            });
+        }
+
+        function loadLocalFallback() {
+            let users = JSON.parse(localStorage.getItem(LS_USERS) || 'null');
+            if (!users || !users.length) {
+                users = [{ ...DEFAULT_GOCIAL }, { ...DEFAULT_TASIN }];
+                localStorage.setItem(LS_USERS, JSON.stringify(users));
+            }
+            let posts = JSON.parse(localStorage.getItem(LS_POSTS) || 'null');
+            if (!posts || !posts.length) {
+                posts = [
+                    {
+                        id: 'p_welcome_official',
+                        uid: OFFICIAL_ADMIN_UID,
+                        username: OFFICIAL_ADMIN_HANDLE,
+                        name: 'Gocial Official',
+                        avatar: DEFAULT_GOCIAL.avatar,
+                        verified: true,
+                        official: true,
+                        pinned: true,
+                        type: 'image',
+                        mediaUrl: 'https://placehold.co/800x520/0f172a/38bdf8?text=Welcome+to+Gocial+%E2%80%A2+Jindad+Group',
+                        caption: 'স্বাগতম Gocial-এ! এই পোস্টটি সবসময় সবার উপরে পিন করা থাকবে। #Gocial #JindadGroup',
+                        likes: [OFFICIAL_TASIN_UID],
+                        comments: [{ uid: OFFICIAL_TASIN_UID, username: 'tasin', text: 'Gocial পরিবারের সবাইকে স্বাগতম!', ts: Date.now() - 60000 }],
+                        createdAt: Date.now() - 120000
+                    }
+                ];
+                localStorage.setItem(LS_POSTS, JSON.stringify(posts));
+            }
+            state.users = users;
+            state.posts = posts;
+            state.ads = JSON.parse(localStorage.getItem(LS_ADS) || '[]');
+            state.reports = JSON.parse(localStorage.getItem(LS_REPORTS) || '[]');
+            state.chats = JSON.parse(localStorage.getItem(LS_CHATS) || '{}');
+            ensureOfficialAccountsAndAutoFollow(state.currentUser);
+        }
+
+        function saveLocal(broadcast = true) {
+            try {
+                localStorage.setItem(LS_USERS, JSON.stringify(state.users));
+                localStorage.setItem(LS_POSTS, JSON.stringify(state.posts));
+                localStorage.setItem(LS_ADS, JSON.stringify(state.ads));
+                localStorage.setItem(LS_REPORTS, JSON.stringify(state.reports));
+                localStorage.setItem(LS_CHATS, JSON.stringify(state.chats));
+            } catch (_) {
+                toast('স্টোরেজ প্রায় পূর্ণ! ছোট ভিডিও বা ছবি ব্যবহার করুন।', 'err');
+            }
+            if (broadcast && bc) bc.postMessage({ type: 'sync', ts: Date.now() });
+        }
+
+        function getPassMap() { return JSON.parse(localStorage.getItem(LS_PASS_MAP) || '{}'); }
+        function setPassHash(uname, exactPass) {
+            const map = getPassMap();
+            map[uname.toLowerCase()] = btoa(unescape(encodeURIComponent(exactPass)));
+            localStorage.setItem(LS_PASS_MAP, JSON.stringify(map));
+        }
+        function verifyExactPassLocal(uname, exactPass) {
+            const map = getPassMap();
+            const stored = map[uname.toLowerCase()];
+            if (!stored) return false;
+            return stored === btoa(unescape(encodeURIComponent(exactPass)));
+        }
+
+        if (bc) {
+            bc.onmessage = (ev) => {
+                if (ev.data?.type === 'sync') {
+                    loadLocalFallback();
+                    renderFeed(); renderReels(); renderExplore(); renderDMThreads();
+                    if (state.activeChatPeer) renderChatMessages(getChatId(state.currentUser?.uid, state.activeChatPeer.uid));
+                    if (state.isAdmin) renderAdmin();
+                }
+            };
+        }
+
+        function isOfficialUser(u) {
+            return Boolean(u && (u.official || u.username === OFFICIAL_ADMIN_HANDLE || u.username === OFFICIAL_TASIN_HANDLE));
+        }
+        function isVerifiedUser(u) {
+            return Boolean(u && (isOfficialUser(u) || u.verified || (u.followersCount || 0) >= 1000));
+        }
+        function badgeHTML(u) {
+            if (isOfficialUser(u)) return `<i class="fa-solid fa-circle-check text-sky-400 text-xs" title="Official Verified"></i>`;
+            return isVerifiedUser(u) ? `<i class="fa-solid fa-circle-check text-cyan-400 text-xs" title="Verified"></i>` : '';
+        }
+
+        function toast(msg, kind = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const col = kind === 'ok' ? 'border-emerald-400/60 text-emerald-300' : kind === 'err' ? 'border-rose-400/60 text-rose-300' : 'border-sky-400/60 text-sky-300';
+            el.className = `glass-strong px-4 py-2.5 rounded-xl border ${col} text-xs font-bold shadow-xl animate-fadeUp`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3400);
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+        function clearAuthError() {
+            const box = document.getElementById('auth-error-box');
+            if (box) box.classList.add('hidden');
+        }
+
+        window.togglePassVisibility = (inputId, btn) => {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        };
+
+        function setCloudBadge(ok, label) {
+            state.cloudReady = ok;
+            ['cloud-status-auth', 'cloud-status-top'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = label;
+                el.className = ok
+                    ? 'text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold'
+                    : 'text-[9px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold';
+            });
+        }
+
+        window.toggleLang = () => {
+            state.lang = state.lang === 'bn' ? 'en' : 'bn';
+            document.documentElement.lang = state.lang;
+            document.querySelectorAll('.lang-btn-text').forEach(el => el.textContent = state.lang === 'bn' ? 'EN' : 'BN');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[state.lang][key]) el.textContent = i18n[state.lang][key];
+            });
+        };
+
+        window.switchAuthTab = (tab) => {
+            clearAuthError();
+            state.authTab = tab;
+            document.getElementById('tab-login').className = tab === 'login' ? 'py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-white cursor-pointer' : 'py-2.5 rounded-xl text-xs font-bold text-slate-400 cursor-pointer';
+            document.getElementById('tab-signup').className = tab === 'signup' ? 'py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-white cursor-pointer' : 'py-2.5 rounded-xl text-xs font-bold text-slate-400 cursor-pointer';
+            document.getElementById('signup-name-wrap').classList.toggle('hidden', tab === 'login');
+            document.getElementById('signup-email-wrap').classList.toggle('hidden', tab === 'login');
+        };
+
+        async function authenticateOfficialAdmin(secretExact) {
+            if (secretExact !== OFFICIAL_ADMIN_SECRET) {
+                return { ok: false, reason: 'Incorrect password / ভুল পাসওয়ার্ড! (স্পেস সহ হুবহু মিলতে হবে)' };
+            }
+            if (state.cloudReady && state.auth) {
+                try { await signInWithEmailAndPassword(state.auth, OFFICIAL_ADMIN_EMAIL, secretExact); } catch (_) {}
+            }
+            state.isAdmin = true;
+            state.currentUser = { ...DEFAULT_GOCIAL, online: true };
+            ensureOfficialAccountsAndAutoFollow(state.currentUser);
+            if (state.cloudReady && state.db) {
+                try { await setDoc(doc(state.db, 'users', DEFAULT_GOCIAL.uid), state.currentUser, { merge: true }); } catch (_) {}
+            }
+            saveLocal();
+            localStorage.setItem(LS_SESSION, JSON.stringify({ isAdmin: true, uid: DEFAULT_GOCIAL.uid, verifiedGate: true }));
+            return { ok: true };
+        }
+
+        window.openAdminGateModal = () => {
+            document.getElementById('gate-password').value = '';
+            document.getElementById('gate-error').classList.add('hidden');
+            document.getElementById('modal-admin-gate').classList.add('open');
+        };
+        window.submitAdminGate = async (e) => {
+            e.preventDefault();
+            const secretExact = document.getElementById('gate-password').value;
+            const errEl = document.getElementById('gate-error');
+            const res = await authenticateOfficialAdmin(secretExact);
+            if (!res.ok) {
+                errEl.textContent = res.reason;
+                errEl.classList.remove('hidden');
+                toast(res.reason, 'err');
+                return;
+            }
+            closeModal('modal-admin-gate');
+            toast('স্বাগতম @gocial Official Admin!', 'ok');
+            enterApp();
+        };
+
+        async function isUsernameAvailable(uname) {
+            const lower = uname.toLowerCase();
+            if (lower === OFFICIAL_ADMIN_HANDLE || lower === OFFICIAL_TASIN_HANDLE) return false;
+            if (state.users.some(u => u.username.toLowerCase() === lower)) return false;
+            if (state.cloudReady && state.db) {
+                try {
+                    const snap = await getDoc(doc(state.db, 'usernames', lower));
+                    if (snap.exists()) return false;
+                } catch (_) { return true; }
+            }
+            return true;
+        }
+
+        async function initFirebase() {
+            loadLocalFallback();
+            try {
+                state.app = initializeApp(firebaseConfig);
+                try { state.analytics = getAnalytics(state.app); } catch (_) {}
+                state.auth = getAuth(state.app);
+                try { await setPersistence(state.auth, browserLocalPersistence); } catch (_) {}
+                state.db = getFirestore(state.app);
+                state.storage = getStorage(state.app);
+                setCloudBadge(true, 'Cloud Live');
+
+                onAuthStateChanged(state.auth, async (fbUser) => {
+                    if (fbUser && !state.isAdmin && !state.currentUser) {
+                        const uDoc = await getDoc(doc(state.db, 'users', fbUser.uid)).catch(() => null);
+                        if (uDoc && uDoc.exists()) {
+                            const data = uDoc.data();
+                            if (!data.banned && data.username !== OFFICIAL_ADMIN_HANDLE) {
+                                state.currentUser = data;
+                                ensureOfficialAccountsAndAutoFollow(state.currentUser);
+                                localStorage.setItem(LS_SESSION, JSON.stringify({ isAdmin: false, uid: data.uid }));
+                                enterApp();
+                            }
+                        }
+                    }
+                });
+                subscribeCloudData();
+            } catch (_) {
+                setCloudBadge(false, 'Persistent IDB');
+            }
+        }
+
+        function subscribeCloudData() {
+            if (!state.cloudReady || !state.db) return;
+            try {
+                state.unsubUsers = onSnapshot(collection(state.db, 'users'), (snap) => {
+                    const cloudUsers = [];
+                    snap.forEach(d => cloudUsers.push(d.data()));
+                    if (cloudUsers.length) {
+                        state.users = cloudUsers;
+                        ensureOfficialAccountsAndAutoFollow(state.currentUser);
+                        renderStories(); renderExplore(); renderDMThreads();
+                        if (state.isAdmin) renderAdmin();
+                    }
+                }, () => setCloudBadge(false, 'Persistent IDB'));
+
+                state.unsubPosts = onSnapshot(query(collection(state.db, 'posts'), orderBy('createdAt', 'desc')), (snap) => {
+                    const cloudPosts = [];
+                    snap.forEach(d => cloudPosts.push({ id: d.id, ...d.data() }));
+                    if (cloudPosts.length) {
+                        state.posts = cloudPosts;
+                        renderFeed(); renderReels(); renderProfile();
+                        if (state.isAdmin) renderAdmin();
+                    }
+                }, () => {});
+
+                state.unsubAds = onSnapshot(query(collection(state.db, 'gocial_ads'), orderBy('createdAt', 'desc')), (snap) => {
+                    const cloudAds = [];
+                    snap.forEach(d => cloudAds.push({ id: d.id, ...d.data() }));
+                    state.ads = cloudAds;
+                    saveLocal(false); renderFeed(); renderReels();
+                    if (state.isAdmin) renderAdmin();
+                }, () => {});
+
+                state.unsubReports = onSnapshot(query(collection(state.db, 'reports'), orderBy('createdAt', 'desc')), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    state.reports = list;
+                    if (state.isAdmin) renderAdmin();
+                }, () => {});
+            } catch (_) {}
+        }
+
+        window.handleAuth = async (e) => {
+            e.preventDefault();
+            clearAuthError();
+            const unameRaw = document.getElementById('inp-username').value.replace(/^@/, '').toLowerCase();
+            const passExact = document.getElementById('inp-password').value;
+            if (!unameRaw || unameRaw.length < 3) return showAuthError('কমপক্ষে ৩ অক্ষরের ইউজারনেম দিন!');
+
+            if (unameRaw === OFFICIAL_ADMIN_HANDLE) {
+                const res = await authenticateOfficialAdmin(passExact);
+                if (!res.ok) { showAuthError(res.reason); toast(res.reason, 'err'); return; }
+                toast('স্বাগতম @gocial Official Admin!', 'ok');
+                enterApp();
+                return;
+            }
+
+            const syntheticEmail = `${unameRaw}@gocial.user`;
+            if (state.authTab === 'signup') {
+                const name = document.getElementById('inp-name').value.trim() || unameRaw;
+                const recoveryEmail = document.getElementById('inp-email').value.trim();
+                const available = await isUsernameAvailable(unameRaw);
+                if (!available) return showAuthError(`@${unameRaw} ইতিমধ্যে অন্য কেউ ব্যবহার করছে!`);
+
+                let finalUid = 'u_' + Date.now();
+                if (state.cloudReady && state.auth) {
+                    try {
+                        const cred = await createUserWithEmailAndPassword(state.auth, recoveryEmail || syntheticEmail, passExact);
+                        finalUid = cred.user.uid;
+                        await setDoc(doc(state.db, 'usernames', unameRaw), { uid: finalUid, username: unameRaw, claimedAt: Date.now() }, { merge: true }).catch(() => {});
+                    } catch (err) {
+                        if (err.code === 'auth/email-already-in-use') return showAuthError('এই ইউজারনেম বা ইমেইল ইতিমধ্যে ব্যবহৃত হয়েছে।');
+                    }
+                }
+
+                const newUser = {
+                    uid: finalUid, username: unameRaw, name, email: recoveryEmail || syntheticEmail, recoveryEmail,
+                    bio: 'Hey there! I am using Gocial.',
+                    avatar: `https://placehold.co/150x150/00B4EE/ffffff?text=${name.charAt(0).toUpperCase()}`,
+                    followersCount: 0, followers: [], following: [OFFICIAL_ADMIN_UID, OFFICIAL_TASIN_UID],
+                    verified: false, official: false, banned: false, online: true, provider: 'username'
+                };
+                setPassHash(unameRaw, passExact);
+                state.users.push(newUser);
+                ensureOfficialAccountsAndAutoFollow(newUser);
+                saveLocal();
+                if (state.cloudReady && state.db) {
+                    try { await setDoc(doc(state.db, 'users', finalUid), newUser); } catch (_) {}
+                }
+                state.currentUser = newUser;
+                state.isAdmin = false;
+                localStorage.setItem(LS_SESSION, JSON.stringify({ isAdmin: false, uid: finalUid }));
+                toast('অ্যাকাউন্ট তৈরি হয়েছে! @gocial ও @tasin অটো-ফলো হয়েছে।', 'ok');
+                enterApp();
+            } else {
+                const found = state.users.find(u => u.username.toLowerCase() === unameRaw);
+                if (found && found.banned) return showAuthError('এই আইডিটি ব্যান করা হয়েছে।');
+
+                let authOk = false;
+                if (found && verifyExactPassLocal(unameRaw, passExact)) {
+                    authOk = true;
+                } else if (state.cloudReady && state.auth) {
+                    const emailToTry = found?.email || syntheticEmail;
+                    try {
+                        const cred = await signInWithEmailAndPassword(state.auth, emailToTry, passExact);
+                        const snap = await getDoc(doc(state.db, 'users', cred.user.uid)).catch(() => null);
+                        if (snap && snap.exists()) {
+                            const data = snap.data();
+                            if (data.banned) return showAuthError('এই আইডিটি ব্যান করা হয়েছে।');
+                            state.currentUser = data;
+                            setPassHash(unameRaw, passExact);
+                            authOk = true;
+                        }
+                    } catch (_) {}
+                }
+
+                if (!authOk) return showAuthError('Incorrect password / ভুল পাসওয়ার্ড! (স্পেস সহ হুবহু পাসওয়ার্ড দিন)');
+                state.currentUser = state.currentUser || found;
+                ensureOfficialAccountsAndAutoFollow(state.currentUser);
+                state.isAdmin = false;
+                localStorage.setItem(LS_SESSION, JSON.stringify({ isAdmin: false, uid: state.currentUser.uid }));
+                saveLocal();
+                enterApp();
+            }
+        };
+
+        window.loginWithGoogle = async () => {
+            clearAuthError();
+            if (!state.cloudReady || !state.auth) return toast('Google সাইন-ইন এর জন্য HTTPS/Firebase Auth চালু করুন।', 'err');
+            try {
+                const provider = new GoogleAuthProvider();
+                const res = await signInWithPopup(state.auth, provider);
+                const u = res.user;
+                const snap = await getDoc(doc(state.db, 'users', u.uid)).catch(() => null);
+                let profile;
+                if (snap && snap.exists()) {
+                    profile = snap.data();
+                    if (profile.banned) return showAuthError('এই আইডিটি ব্যান করা হয়েছে।');
+                } else {
+                    const baseUname = (u.email.split('@')[0] || 'user').toLowerCase().replace(/[^a-z0-9._]/g, '');
+                    const candidate = baseUname + Math.floor(10 + Math.random() * 89);
+                    profile = {
+                        uid: u.uid, username: candidate, name: u.displayName || 'Google User', email: u.email,
+                        bio: 'Joined Gocial via Google.', avatar: u.photoURL || 'https://placehold.co/150x150/39B500/ffffff?text=G',
+                        followersCount: 0, followers: [], following: [OFFICIAL_ADMIN_UID, OFFICIAL_TASIN_UID],
+                        verified: false, official: false, banned: false, online: true, provider: 'google'
+                    };
+                    await setDoc(doc(state.db, 'users', u.uid), profile).catch(() => {});
+                }
+                ensureOfficialAccountsAndAutoFollow(profile);
+                state.currentUser = profile;
+                state.isAdmin = false;
+                localStorage.setItem(LS_SESSION, JSON.stringify({ isAdmin: false, uid: profile.uid }));
+                saveLocal();
+                enterApp();
+            } catch (err) {
+                showAuthError('Google Login: ' + err.message);
+            }
+        };
+
+        window.logout = async () => {
+            localStorage.removeItem(LS_SESSION);
+            if (state.auth && state.auth.currentUser) await signOut(state.auth).catch(() => {});
+            state.currentUser = null;
+            state.isAdmin = false;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        };
+
+        function enterApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('nav-admin').classList.toggle('hidden', !state.isAdmin);
+            renderStories(); renderFeed(); renderExplore(); renderReels(); renderDMThreads(); renderProfile();
+            if (state.isAdmin) renderAdmin();
+        }
+
+        window.switchTab = (tab) => {
+            if (tab === 'admin' && !state.isAdmin) { openAdminGateModal(); return; }
+            ['feed', 'explore', 'reels', 'dm', 'profile', 'admin'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) {
+                    btn.classList.toggle('text-sky-400', t === tab && t !== 'admin');
+                    btn.classList.toggle('text-slate-400', t !== tab && t !== 'admin');
+                }
+            });
+            if (tab === 'admin' && state.isAdmin) renderAdmin();
+            if (tab === 'profile') renderProfile();
+            if (tab === 'dm') renderDMThreads();
+        };
+
+        window.openCreatePost = () => document.getElementById('modal-create').classList.add('open');
+        window.openEditProfile = () => {
+            document.getElementById('edit-name').value = state.currentUser.name;
+            document.getElementById('edit-bio').value = state.currentUser.bio || '';
+            document.getElementById('modal-edit-profile').classList.add('open');
+        };
+        window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+        function renderStories() {
+            const box = document.getElementById('stories-strip');
+            box.innerHTML = state.users.slice(0, 14).map(u => {
+                const safeSrc = (u.avatar || '').startsWith('blob:') ? 'https://placehold.co/80x80/00B4EE/fff?text=U' : (u.avatar || '');
+                return `
+                <div onclick="openDMWith('${u.uid}')" class="flex flex-col items-center gap-1 shrink-0 cursor-pointer">
+                    <div class="p-[2px] rounded-full gocial-grad">
+                        <img data-media-src="${safeSrc}" src="${safeSrc.startsWith('idb://') ? '' : safeSrc}" onerror="this.src='https://placehold.co/80x80/00B4EE/fff?text=U'" class="w-14 h-14 rounded-full object-cover border-2 border-[#05070d]">
+                    </div>
+                    <span class="text-[10px] text-slate-300 max-w-[60px] truncate">${u.username}</span>
+                </div>`;
+            }).join('');
+            hydrateAllMedia();
+        }
+
+        function sortPostsWithOfficialFirst(posts) {
+            return [...posts].sort((a, b) => {
+                const aOff = a.username === OFFICIAL_ADMIN_HANDLE || a.official || a.pinned ? 1 : 0;
+                const bOff = b.username === OFFICIAL_ADMIN_HANDLE || b.official || b.pinned ? 1 : 0;
+                if (aOff !== bOff) return bOff - aOff;
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+        }
+
+        function renderFeed() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+            const activeAds = (state.ads || []).filter(a => a.active !== false);
+            const sortedPosts = sortPostsWithOfficialFirst(state.posts);
+
+            const adCardHTML = (ad) => {
+                const safeAd = (ad.mediaUrl || '').startsWith('blob:') ? 'https://placehold.co/800x500/0f172a/38bdf8?text=Sponsored+Ad' : (ad.mediaUrl || '');
+                return `
+                <article class="glass rounded-3xl overflow-hidden border border-sky-400/40 animate-fadeUp">
+                    <div class="p-3.5 flex items-center justify-between bg-sky-500/5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full gocial-grad flex items-center justify-center text-slate-950 font-black text-sm"><i class="fa-solid fa-bullhorn"></i></div>
+                            <div class="leading-tight">
+                                <div class="text-xs font-bold flex items-center gap-1.5 text-white"><span>${ad.title}</span><i class="fa-solid fa-circle-check text-sky-400 text-[11px]"></i></div>
+                                <div class="text-[10px] text-amber-300 font-semibold">Sponsored / স্পনসরড</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-bold">AD</span>
+                    </div>
+                    <div class="bg-slate-950 max-h-[420px] flex items-center justify-center overflow-hidden">
+                        ${ad.type === 'video'
+                            ? `<video data-media-src="${safeAd}" src="${safeAd.startsWith('idb://') ? '' : safeAd}" autoplay muted loop controls playsinline class="w-full max-h-[420px] object-cover"></video>`
+                            : `<img data-media-src="${safeAd}" src="${safeAd.startsWith('idb://') ? '' : safeAd}" onerror="this.src='https://placehold.co/800x500/0f172a/38bdf8?text=Sponsored+Ad'" class="w-full max-h-[420px] object-cover">`
+                        }
+                    </div>
+                    <div class="p-3.5 space-y-2.5">
+                        ${ad.caption ? `<p class="text-xs text-slate-200 leading-relaxed">${ad.caption}</p>` : ''}
+                        ${ad.ctaLink ? `<a href="${ad.ctaLink}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl gocial-grad text-slate-950 font-black text-xs">${ad.ctaText || 'Learn More'} <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : ''}
+                    </div>
+                </article>`;
+            };
+
+            const cards = [];
+            sortedPosts.forEach((p, idx) => {
+                const liked = (p.likes || []).includes(state.currentUser?.uid);
+                const author = state.users.find(u => u.uid === p.uid) || p;
+                const isMe = p.uid === state.currentUser?.uid;
+                const isProtected = isOfficialUser(author) || p.username === OFFICIAL_ADMIN_HANDLE || p.username === OFFICIAL_TASIN_HANDLE;
+                const isFollowing = isProtected || (state.currentUser?.following || []).includes(p.uid);
+                const isOfficialPinned = p.username === OFFICIAL_ADMIN_HANDLE || p.pinned;
+                const safeMedia = (p.mediaUrl || '').startsWith('blob:') ? 'https://placehold.co/800x520/0f172a/38bdf8?text=Gocial+Media' : (p.mediaUrl || '');
+                const safeAv = (author.avatar || p.avatar || '').startsWith('blob:') ? 'https://placehold.co/80x80/39B500/fff?text=U' : (author.avatar || p.avatar || '');
+
+                cards.push(`
+                <article class="glass rounded-3xl overflow-hidden border ${isOfficialPinned ? 'border-emerald-400/45' : 'border-white/10'} animate-fadeUp">
+                    <div class="p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5 cursor-pointer" onclick="openDMWith('${p.uid}')">
+                            <img data-media-src="${safeAv}" src="${safeAv.startsWith('idb://') ? '' : safeAv}" onerror="this.src='https://placehold.co/80x80/39B500/fff?text=U'" class="w-9 h-9 rounded-full object-cover border border-white/10">
+                            <div class="leading-tight">
+                                <div class="text-xs font-bold flex items-center gap-1">${author.name || p.name} ${badgeHTML(author)} ${isOfficialPinned ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold"><i class="fa-solid fa-thumbtack"></i> OFFICIAL</span>' : ''}</div>
+                                <div class="text-[10px] text-slate-400">@${author.username || p.username}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${!isMe ? (isProtected
+                                ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Locked Follow</span>`
+                                : `<button onclick="toggleFollow('${p.uid}')" class="px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${isFollowing ? 'bg-slate-800 text-slate-300' : 'bg-sky-500 text-slate-950'}">${isFollowing ? 'Following' : 'Follow'}</button>`
+                            ) : ''}
+                            ${!isMe ? `<button onclick="openReportModal('${p.uid}', 'post', '${p.id}')" class="w-7 h-7 rounded-full bg-slate-900 text-slate-400 hover:text-rose-400 text-[10px] flex items-center justify-center cursor-pointer" title="Report"><i class="fa-solid fa-flag"></i></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 max-h-[460px] flex items-center justify-center overflow-hidden">
+                        ${p.type === 'video'
+                            ? `<video data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" controls playsinline class="w-full max-h-[460px] object-cover"></video>`
+                            : `<img data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" onerror="this.src='https://placehold.co/800x520/0f172a/38bdf8?text=Gocial+Media'" class="w-full max-h-[460px] object-cover">`
+                        }
+                    </div>
+                    <div class="p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4 text-xl">
+                                <button onclick="toggleLike('${p.id}')" class="cursor-pointer transition transform active:scale-125 ${liked ? 'text-pink-500' : 'text-slate-200'}"><i class="${liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
+                                <button onclick="openComments('${p.id}')" class="text-slate-200 hover:text-sky-400 cursor-pointer"><i class="fa-regular fa-comment"></i></button>
+                                <button onclick="openShareModal('${p.id}')" class="text-slate-200 hover:text-sky-400 cursor-pointer" title="Share"><i class="fa-solid fa-share-nodes"></i></button>
+                            </div>
+                            <button onclick="downloadMedia('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Download to Internal Storage">
+                                <i class="fa-solid fa-download"></i> <span>Save</span>
+                            </button>
+                        </div>
+                        <div class="text-xs font-bold">${(p.likes || []).length} likes</div>
+                        <div class="text-xs leading-relaxed"><span class="font-bold mr-1">@${p.username}</span>${p.caption || ''}</div>
+                        <button onclick="openComments('${p.id}')" class="text-[11px] text-slate-400 hover:text-sky-400 cursor-pointer">সব কমেন্ট দেখুন (${(p.comments || []).length})</button>
+                    </div>
+                </article>`);
+
+                if (activeAds.length && (idx === 1 || (idx > 1 && (idx + 1) % 3 === 0))) {
+                    cards.push(adCardHTML(activeAds[idx % activeAds.length]));
+                }
+            });
+            list.innerHTML = cards.join('') || `<div class="text-center py-12 text-slate-500 text-sm">এখনো কোনো পোস্ট নেই।</div>`;
+            hydrateAllMedia();
+        }
+
+        function renderReels() {
+            const box = document.getElementById('reels-container');
+            if (!box) return;
+            const activeAds = (state.ads || []).filter(a => a.active !== false);
+            const videos = state.posts.filter(p => p.type === 'video');
+            const items = videos.length ? videos : state.posts;
+            const out = [];
+            items.forEach((p, idx) => {
+                const safeMedia = (p.mediaUrl || '').startsWith('blob:') ? 'https://placehold.co/600x900/0f172a/38bdf8?text=Gocial+Reel' : (p.mediaUrl || '');
+                out.push(`
+                <div class="reel-item relative bg-black flex items-center justify-center border-b border-white/10">
+                    ${p.type === 'video'
+                        ? `<video data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" controls autoplay loop muted playsinline class="w-full h-full object-cover"></video>`
+                        : `<img data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" class="w-full h-full object-cover opacity-90">`
+                    }
+                    <div class="absolute bottom-5 left-4 right-16 text-white drop-shadow-lg">
+                        <div class="font-bold text-sm flex items-center gap-1">@${p.username} ${badgeHTML(p)}</div>
+                        <p class="text-xs text-slate-200 mt-1 line-clamp-2">${p.caption || ''}</p>
+                    </div>
+                    <div class="absolute bottom-6 right-3 flex flex-col items-center gap-4 text-white text-xl">
+                        <button onclick="toggleLike('${p.id}')" class="flex flex-col items-center cursor-pointer"><i class="fa-solid fa-heart ${(p.likes||[]).includes(state.currentUser?.uid)?'text-pink-500':''}"></i><span class="text-[10px]">${(p.likes||[]).length}</span></button>
+                        <button onclick="openComments('${p.id}')" class="flex flex-col items-center cursor-pointer"><i class="fa-solid fa-comment"></i><span class="text-[10px]">${(p.comments||[]).length}</span></button>
+                        <button onclick="openShareModal('${p.id}')" class="flex flex-col items-center cursor-pointer"><i class="fa-solid fa-share-nodes"></i><span class="text-[10px]">Share</span></button>
+                        <button onclick="downloadMedia('${p.id}')" class="flex flex-col items-center cursor-pointer text-emerald-300"><i class="fa-solid fa-download"></i><span class="text-[10px]">Save</span></button>
+                    </div>
+                </div>`);
+                if (activeAds.length && idx === 1) {
+                    const ad = activeAds[0];
+                    const safeAd = (ad.mediaUrl || '').startsWith('blob:') ? 'https://placehold.co/600x900/0f172a/38bdf8?text=Sponsored+Ad' : (ad.mediaUrl || '');
+                    out.push(`
+                    <div class="reel-item relative bg-slate-950 flex items-center justify-center border-b border-sky-400/30">
+                        ${ad.type === 'video'
+                            ? `<video data-media-src="${safeAd}" src="${safeAd.startsWith('idb://') ? '' : safeAd}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>`
+                            : `<img data-media-src="${safeAd}" src="${safeAd.startsWith('idb://') ? '' : safeAd}" class="w-full h-full object-cover">`
+                        }
+                        <span class="absolute top-4 left-4 text-[10px] px-2.5 py-1 rounded-full bg-amber-500/80 text-slate-950 font-black">SPONSORED</span>
+                        <div class="absolute bottom-6 left-4 right-4 text-white drop-shadow-lg space-y-2">
+                            <div class="font-black text-base">${ad.title}</div>
+                            ${ad.caption ? `<p class="text-xs text-slate-200">${ad.caption}</p>` : ''}
+                            ${ad.ctaLink ? `<a href="${ad.ctaLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl gocial-grad text-slate-950 font-black text-xs">${ad.ctaText || 'Learn More'}</a>` : ''}
+                        </div>
+                    </div>`);
+                }
+            });
+            box.innerHTML = out.join('');
+            hydrateAllMedia();
+        }
+
+        window.downloadMedia = async (postId) => {
+            const p = state.posts.find(x => x.id === postId);
+            if (!p) return;
+            const realUrl = await resolveMediaUrl(p.mediaUrl);
+            if (!realUrl) return toast('ফাইলটি পাওয়া যায়নি।', 'err');
+            const a = document.createElement('a');
+            a.href = realUrl;
+            a.download = `gocial_${p.username}_${p.id}.${p.type === 'video' ? 'mp4' : 'jpg'}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            toast('ইন্টারনাল স্টোরেজে ডাউনলোড শুরু হয়েছে!', 'ok');
+        };
+
+        window.openShareModal = (postId) => {
+            const p = state.posts.find(x => x.id === postId);
+            if (!p) return;
+            const url = location.href.split('#')[0] + `#post-${p.id}`;
+            const text = `${p.name} (@${p.username}) on Gocial: ${p.caption || ''}`;
+            state.shareTargetUrl = url;
+            state.shareTargetText = text;
+            if (navigator.share) { navigator.share({ title: 'Gocial Post', text, url }).catch(() => {}); return; }
+            document.getElementById('share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+            document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+            document.getElementById('modal-share').classList.add('open');
+        };
+        window.copyShareLink = () => {
+            navigator.clipboard?.writeText(state.shareTargetUrl).catch(() => {});
+            toast('লিংক কপি হয়েছে!', 'ok');
+            closeModal('modal-share');
+        };
+
+        window.openReportModal = (targetUid, targetType = 'user', postId = '') => {
+            state.reportTarget = { targetUid, targetType, postId };
+            const u = state.users.find(x => x.uid === targetUid);
+            document.getElementById('report-target-label').textContent = `Target: @${u?.username || targetUid} (${targetType})`;
+            document.getElementById('report-note').value = '';
+            document.getElementById('modal-report').classList.add('open');
+        };
+        window.submitReport = async (e) => {
+            e.preventDefault();
+            if (!state.reportTarget) return;
+            const report = {
+                id: 'rep_' + Date.now(), reporterUid: state.currentUser.uid, reporterUsername: state.currentUser.username,
+                targetUid: state.reportTarget.targetUid, targetType: state.reportTarget.targetType, postId: state.reportTarget.postId || '',
+                reason: document.getElementById('report-reason').value, note: document.getElementById('report-note').value.trim(),
+                status: 'pending', createdAt: Date.now()
+            };
+            state.reports.unshift(report);
+            saveLocal();
+            if (state.cloudReady && state.db) try { await setDoc(doc(state.db, 'reports', report.id), report); } catch (_) {}
+            closeModal('modal-report');
+            toast('রিপোর্টটি @gocial অ্যাডমিন প্যানেলে পাঠানো হয়েছে।', 'ok');
+        };
+
+        window.openLiveModal = async () => {
+            document.getElementById('modal-live').classList.add('open');
+            document.getElementById('live-viewers').textContent = Math.floor(2 + Math.random() * 14);
+            document.getElementById('live-comments').innerHTML = `<div class="text-emerald-300 text-[11px] font-bold">● আপনি এখন লাইভে আছেন!</div>`;
+            try {
+                state.liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('live-video').srcObject = state.liveStream;
+                document.getElementById('live-status-text').textContent = '● Live Camera Active';
+            } catch (_) {
+                document.getElementById('live-status-text').textContent = '● Live Demo Mode (Allow Camera)';
+            }
+            if (state.liveTimer) clearInterval(state.liveTimer);
+            state.liveTimer = setInterval(() => {
+                const v = Number(document.getElementById('live-viewers').textContent) || 1;
+                document.getElementById('live-viewers').textContent = Math.max(1, v + (Math.random() > 0.45 ? 1 : -1));
+            }, 3500);
+        };
+        window.sendLiveHeart = () => {
+            const layer = document.getElementById('live-hearts-layer');
+            const h = document.createElement('div');
+            h.className = 'floating-heart text-2xl text-pink-500';
+            h.style.right = (10 + Math.random() * 50) + 'px';
+            h.innerHTML = '<i class="fa-solid fa-heart"></i>';
+            layer.appendChild(h);
+            setTimeout(() => h.remove(), 1800);
+        };
+        window.sendLiveComment = (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('live-comment-input');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            const box = document.getElementById('live-comments');
+            box.innerHTML += `<div class="text-slate-200"><span class="font-bold text-sky-400 mr-1">@${state.currentUser.username}:</span>${txt}</div>`;
+            box.scrollTop = box.scrollHeight;
+            inp.value = '';
+        };
+        window.stopLive = () => {
+            if (state.liveStream) { state.liveStream.getTracks().forEach(t => t.stop()); state.liveStream = null; }
+            if (state.liveTimer) { clearInterval(state.liveTimer); state.liveTimer = null; }
+            closeModal('modal-live');
+        };
+
+        window.previewPostMedia = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            state.selectedMediaFile = file;
+            const url = URL.createObjectURL(file);
+            const prev = document.getElementById('post-preview');
+            prev.classList.remove('hidden');
+            prev.innerHTML = file.type.startsWith('video') ? `<video src="${url}" controls class="w-full max-h-56 object-cover"></video>` : `<img src="${url}" class="w-full max-h-56 object-cover">`;
+        };
+
+        window.publishPost = async () => {
+            const caption = document.getElementById('post-caption').value.trim();
+            if (!state.selectedMediaFile && !caption) return toast('ছবি/ভিডিও অথবা ক্যাপশন দিন।', 'err');
+            const btn = document.getElementById('btn-publish');
+            btn.disabled = true; btn.textContent = 'Saving...';
+
+            let mediaUrl = 'https://placehold.co/800x600/0f172a/38bdf8?text=Gocial+Post';
+            let type = 'image';
+            if (state.selectedMediaFile) {
+                const file = state.selectedMediaFile;
+type = file.type.startsWith('video') ? 'video' : 'image';
+                let uploaded = false;
+                if (state.cloudReady && state.storage) {
+                    try {
+                        const sRef = ref(state.storage, `posts/${state.currentUser.uid}_${Date.now()}_${file.name}`);
+                        await uploadBytes(sRef, file);
+                        mediaUrl = await getDownloadURL(sRef);
+                        uploaded = true;
+                    } catch (_) {}
+                }
+                if (!uploaded) {
+                    if (type === 'image') mediaUrl = (await compressImageToDataUrl(file)) || mediaUrl;
+                    else {
+                        const key = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                        await idbPutMedia(key, file);
+                        mediaUrl = `idb://${key}`;
+                    }
+                }
+            }
+
+            const newPost = {
+                id: 'p_' + Date.now(), uid: state.currentUser.uid, username: state.currentUser.username, name: state.currentUser.name,
+                avatar: state.currentUser.avatar, verified: isVerifiedUser(state.currentUser), official: isOfficialUser(state.currentUser),
+                pinned: state.currentUser.username === OFFICIAL_ADMIN_HANDLE, type, mediaUrl, caption, likes: [], comments: [], createdAt: Date.now()
+            };
+            if (state.cloudReady && state.db && !mediaUrl.startsWith('idb://')) {
+                try { await setDoc(doc(state.db, 'posts', newPost.id), newPost); } catch (_) {}
+            }
+            state.posts.unshift(newPost);
+            saveLocal();
+            state.selectedMediaFile = null;
+            document.getElementById('post-caption').value = '';
+            document.getElementById('post-preview').classList.add('hidden');
+            btn.disabled = false; btn.textContent = 'পোস্ট করুন';
+            closeModal('modal-create');
+            renderFeed(); renderReels(); renderProfile();
+            toast('পোস্ট স্থায়ীভাবে সেভ হয়েছে!', 'ok');
+        };
+
+        window.toggleLike = async (postId) => {
+            const p = state.posts.find(x => x.id === postId);
+            if (!p) return;
+            p.likes = p.likes || [];
+            const uid = state.currentUser.uid;
+            const has = p.likes.includes(uid);
+            p.likes = has ? p.likes.filter(x => x !== uid) : [...p.likes, uid];
+            saveLocal(); renderFeed(); renderReels();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'posts', postId), { likes: has ? arrayRemove(uid) : arrayUnion(uid) }); } catch (_) {}
+        };
+
+        window.toggleFollow = async (targetUid) => {
+            if (!targetUid || targetUid === state.currentUser.uid) return;
+            const target = state.users.find(u => u.uid === targetUid);
+            state.currentUser.following = state.currentUser.following || [];
+            const already = state.currentUser.following.includes(targetUid);
+            if (already && isOfficialUser(target)) {
+                return toast('অফিশিয়াল আইডি (@gocial / @tasin) আনফলো করা যাবে না!', 'err');
+            }
+            if (already) {
+                state.currentUser.following = state.currentUser.following.filter(id => id !== targetUid);
+                if (target) target.followersCount = Math.max(0, (target.followersCount || 0) - 1);
+            } else {
+                state.currentUser.following.push(targetUid);
+                if (target) {
+                    target.followersCount = (target.followersCount || 0) + 1;
+                    if (target.followersCount >= 1000) target.verified = true;
+                }
+            }
+            saveLocal(); renderFeed(); renderExplore(); renderProfile();
+            if (state.cloudReady && state.db) {
+                try {
+                    await updateDoc(doc(state.db, 'users', state.currentUser.uid), { following: already ? arrayRemove(targetUid) : arrayUnion(targetUid) });
+                    await updateDoc(doc(state.db, 'users', targetUid), { followersCount: increment(already ? -1 : 1) });
+                } catch (_) {}
+            }
+        };
+
+        window.openComments = (postId) => { state.activePostForComment = postId; renderComments(); document.getElementById('modal-comments').classList.add('open'); };
+        function renderComments() {
+            const p = state.posts.find(x => x.id === state.activePostForComment);
+            const box = document.getElementById('comments-list');
+            box.innerHTML = (!p || !(p.comments || []).length)
+                ? `<div class="text-center text-xs text-slate-500 py-6">প্রথম কমেন্টটি করুন!</div>`
+                : p.comments.map(c => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><span class="font-bold text-sky-400 mr-1">@${c.username}</span><span class="text-slate-200">${c.text}</span></div>`).join('');
+        }
+        window.submitComment = async (e) => {
+            e.preventDefault();
+            const txt = document.getElementById('comment-input').value.trim();
+            if (!txt) return;
+            const p = state.posts.find(x => x.id === state.activePostForComment);
+            if (!p) return;
+            const c = { uid: state.currentUser.uid, username: state.currentUser.username, text: txt, ts: Date.now() };
+            p.comments = [...(p.comments || []), c];
+            document.getElementById('comment-input').value = '';
+            saveLocal(); renderComments(); renderFeed();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'posts', p.id), { comments: arrayUnion(c) }); } catch (_) {}
+        };
+
+        window.renderExplore = () => {
+            const q = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+            const box = document.getElementById('explore-users');
+            if (!box) return;
+            const list = state.users.filter(u => u.uid !== state.currentUser?.uid && (u.username.includes(q) || u.name.toLowerCase().includes(q)));
+            box.innerHTML = list.map(u => {
+                const isProtected = isOfficialUser(u);
+                const isF = isProtected || (state.currentUser?.following || []).includes(u.uid);
+                return `
+                <div class="glass rounded-2xl p-3 flex items-center justify-between border border-white/10">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="openDMWith('${u.uid}')">
+                        <img src="${u.avatar}" onerror="this.src='https://placehold.co/80x80/00B4EE/fff?text=U'" class="w-11 h-11 rounded-full object-cover">
+                        <div>
+                            <div class="text-xs font-bold flex items-center gap-1">${u.name} ${badgeHTML(u)}</div>
+                            <div class="text-[10px] text-slate-400">@${u.username} • ${u.followersCount || 0} followers</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openReportModal('${u.uid}', 'user')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-rose-400 text-xs cursor-pointer" title="Report"><i class="fa-solid fa-flag"></i></button>
+                        <button onclick="openDMWith('${u.uid}')" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 text-xs cursor-pointer"><i class="fa-regular fa-paper-plane"></i></button>
+                        ${isProtected
+                            ? `<span class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Locked</span>`
+                            : `<button onclick="toggleFollow('${u.uid}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${isF ? 'bg-slate-800 text-slate-300' : 'bg-sky-500 text-slate-950'}">${isF ? 'Following' : 'Follow'}</button>`
+                        }
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        function getChatId(a, b) { return [a, b].sort().join('__'); }
+        window.renderDMThreads = () => {
+            const box = document.getElementById('dm-threads');
+            if (!box) return;
+            const others = state.users.filter(u => u.uid !== state.currentUser?.uid);
+            box.innerHTML = others.map(u => `
+                <div onclick="openDMWith('${u.uid}')" class="glass rounded-2xl p-3 flex items-center justify-between border border-white/10 hover:border-sky-400/40 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <img src="${u.avatar}" class="w-11 h-11 rounded-full object-cover">
+                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#05070d] ${u.online ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold flex items-center gap-1">${u.name} ${badgeHTML(u)}</div>
+                            <div class="text-[10px] text-slate-400">@${u.username} • ${u.online ? 'Online' : 'Offline'}</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </div>
+            `).join('');
+        };
+        window.openDMWith = (peerUid) => {
+            const peer = state.users.find(u => u.uid === peerUid);
+            if (!peer) return;
+            state.activeChatPeer = peer;
+            switchTab('dm');
+            document.getElementById('dm-list-view').classList.add('hidden');
+            document.getElementById('dm-chat-view').classList.remove('hidden');
+            document.getElementById('chat-peer-avatar').src = peer.avatar;
+            document.getElementById('chat-peer-name').innerHTML = `${peer.name} ${badgeHTML(peer)}`;
+            document.getElementById('chat-peer-status').textContent = peer.online ? '● Online' : '● Offline';
+            const cid = getChatId(state.currentUser.uid, peer.uid);
+            if (state.unsubChat) state.unsubChat();
+            renderChatMessages(cid);
+            if (state.cloudReady && state.db) {
+                try {
+                    state.unsubChat = onSnapshot(query(collection(state.db, 'chats', cid, 'messages'), orderBy('ts', 'asc')), (snap) => {
+                        const msgs = [];
+                        snap.forEach(d => msgs.push(d.data()));
+                        state.chats[cid] = msgs;
+                        renderChatMessages(cid);
+                    });
+                } catch (_) {}
+            }
+        };
+        window.closeChat = () => {
+            document.getElementById('dm-chat-view').classList.add('hidden');
+            document.getElementById('dm-list-view').classList.remove('hidden');
+            state.activeChatPeer = null;
+        };
+        function renderChatMessages(cid) {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            const msgs = state.chats[cid] || [];
+            box.innerHTML = msgs.map(m => {
+                const mine = m.from === state.currentUser.uid;
+                return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs ${mine ? 'bg-sky-500 text-slate-950 font-medium rounded-br-sm' : 'bg-slate-900 text-white border border-slate-800 rounded-bl-sm'}"><div>${m.text}</div>${mine ? `<div class="text-[9px] text-slate-900/70 text-right mt-0.5"><i class="fa-solid fa-check-double"></i> ${m.seen ? 'Seen' : 'Sent'}</div>` : ''}</div></div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        window.sendMessage = async (e) => {
+            e.preventDefault();
+            const txt = document.getElementById('chat-input').value.trim();
+            if (!txt || !state.activeChatPeer) return;
+            const cid = getChatId(state.currentUser.uid, state.activeChatPeer.uid);
+            const msg = { from: state.currentUser.uid, to: state.activeChatPeer.uid, text: txt, seen: true, ts: Date.now() };
+            state.chats[cid] = [...(state.chats[cid] || []), msg];
+            document.getElementById('chat-input').value = '';
+            saveLocal(); renderChatMessages(cid);
+            if (state.cloudReady && state.db) try { await addDoc(collection(state.db, 'chats', cid, 'messages'), msg); } catch (_) {}
+        };
+
+        window.startCall = async (type) => {
+            if (!state.activeChatPeer) return;
+            document.getElementById('modal-call').classList.add('open');
+            document.getElementById('call-type-lbl').textContent = type === 'video' ? 'VIDEO CALL' : 'AUDIO CALL';
+            document.getElementById('call-status-lbl').textContent = 'Connecting...';
+            document.getElementById('call-peer-title').textContent = state.activeChatPeer.name;
+            document.getElementById('audio-call-avatar').classList.toggle('hidden', type === 'video');
+            document.getElementById('audio-call-avatar').classList.toggle('flex', type !== 'video');
+            document.getElementById('remote-video').classList.toggle('hidden', type !== 'video');
+            document.getElementById('local-video').classList.toggle('hidden', type !== 'video');
+            try {
+                state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+                document.getElementById('local-video').srcObject = state.localStream;
+                state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+                state.localStream.getTracks().forEach(t => state.pc.addTrack(t, state.localStream));
+                state.pc.ontrack = (ev) => { document.getElementById('remote-video').srcObject = ev.streams[0]; };
+                const offer = await state.pc.createOffer();
+                await state.pc.setLocalDescription(offer);
+                if (state.cloudReady && state.db) {
+                    await addDoc(collection(state.db, 'calls'), { from: state.currentUser.uid, to: state.activeChatPeer.uid, type, offer: { sdp: offer.sdp, type: offer.type }, createdAt: Date.now() });
+                }
+                document.getElementById('call-status-lbl').textContent = 'Ringing...';
+            } catch (_) {
+                document.getElementById('call-status-lbl').textContent = 'Mic/Camera permission needed';
+            }
+        };
+        window.toggleMute = () => {
+            if (!state.localStream) return;
+            state.muted = !state.muted;
+            state.localStream.getAudioTracks().forEach(t => t.enabled = !state.muted);
+            document.getElementById('btn-mute').innerHTML = state.muted ? '<i class="fa-solid fa-microphone-slash text-rose-400"></i>' : '<i class="fa-solid fa-microphone"></i>';
+        };
+        window.toggleCamera = () => {
+            if (!state.localStream) return;
+            state.camOff = !state.camOff;
+            state.localStream.getVideoTracks().forEach(t => t.enabled = !state.camOff);
+            document.getElementById('btn-cam').innerHTML = state.camOff ? '<i class="fa-solid fa-video-slash text-rose-400"></i>' : '<i class="fa-solid fa-video"></i>';
+        };
+        window.endCall = () => {
+            if (state.localStream) { state.localStream.getTracks().forEach(t => t.stop()); state.localStream = null; }
+            if (state.pc) { state.pc.close(); state.pc = null; }
+            closeModal('modal-call');
+        };
+
+        function renderProfile() {
+            const u = state.currentUser;
+            if (!u) return;
+            document.getElementById('prof-avatar').src = u.avatar;
+            document.getElementById('prof-name').textContent = u.name;
+            document.getElementById('prof-badge').innerHTML = badgeHTML(u);
+            document.getElementById('prof-username').textContent = '@' + u.username;
+            document.getElementById('prof-bio').textContent = u.bio || '';
+            const myPosts = state.posts.filter(p => p.uid === u.uid);
+            document.getElementById('prof-posts-count').textContent = myPosts.length;
+            document.getElementById('prof-followers').textContent = u.followersCount || 0;
+            document.getElementById('prof-following').textContent = (u.following || []).length;
+            document.getElementById('prof-grid').innerHTML = myPosts.map(p => {
+                const safeMedia = (p.mediaUrl || '').startsWith('blob:') ? 'https://placehold.co/300x300/0f172a/38bdf8?text=Post' : (p.mediaUrl || '');
+                return `<div class="aspect-square bg-slate-900 rounded-lg overflow-hidden">${p.type === 'video' ? `<video data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" muted class="w-full h-full object-cover"></video>` : `<img data-media-src="${safeMedia}" src="${safeMedia.startsWith('idb://') ? '' : safeMedia}" class="w-full h-full object-cover">`}</div>`;
+            }).join('');
+            hydrateAllMedia();
+        }
+        window.uploadAvatar = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            let url = await compressImageToDataUrl(file, 320, 0.8);
+            if (state.cloudReady && state.storage) {
+                try {
+                    const sRef = ref(state.storage, `avatars/${state.currentUser.uid}`);
+                    await uploadBytes(sRef, file);
+                    url = await getDownloadURL(sRef);
+                } catch (_) {}
+            }
+            state.currentUser.avatar = url;
+            const uIdx = state.users.findIndex(x => x.uid === state.currentUser.uid);
+            if (uIdx !== -1) state.users[uIdx].avatar = url;
+            saveLocal(); renderProfile(); renderFeed();
+            toast('প্রোফাইল ছবি স্থায়ীভাবে আপডেট হয়েছে!', 'ok');
+        };
+        window.saveProfileEdits = async () => {
+            const name = document.getElementById('edit-name').value.trim();
+            const bio = document.getElementById('edit-bio').value.trim();
+            if (name) state.currentUser.name = name;
+            state.currentUser.bio = bio;
+            saveLocal(); renderProfile(); renderFeed();
+            if (state.cloudReady && !state.isAdmin && state.db) try { await updateDoc(doc(state.db, 'users', state.currentUser.uid), { name: state.currentUser.name, bio }); } catch (_) {}
+            closeModal('modal-edit-profile');
+            toast('প্রোফাইল সেভ হয়েছে!', 'ok');
+        };
+
+        window.renderAdmin = () => {
+            if (!state.isAdmin) return;
+            const activeAdsCount = (state.ads || []).filter(a => a.active !== false).length;
+            const verifiedCount = state.users.filter(u => isVerifiedUser(u)).length;
+            document.getElementById('adm-total-users').textContent = state.users.length;
+            document.getElementById('adm-verified-users').textContent = verifiedCount;
+            document.getElementById('adm-total-posts').textContent = state.posts.length;
+            document.getElementById('adm-reports-count').textContent = (state.reports || []).length;
+            document.getElementById('adm-banned-users').textContent = state.users.filter(u => u.banned).length;
+            document.getElementById('adm-ads-count').textContent = `${activeAdsCount} Active`;
+
+            const searchQ = (document.getElementById('adm-user-search')?.value || '').toLowerCase().trim();
+            const filteredUsers = state.users.filter(u => !searchQ || u.username.toLowerCase().includes(searchQ) || u.name.toLowerCase().includes(searchQ));
+
+            document.getElementById('adm-users-list').innerHTML = filteredUsers.map(u => {
+                const isOff = isOfficialUser(u);
+                return `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${u.avatar}" class="w-9 h-9 rounded-full object-cover">
+                            <div>
+                                <div class="text-xs font-bold flex items-center gap-1">${u.name} ${badgeHTML(u)} ${isOff ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">OFFICIAL</span>' : ''} ${u.banned ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">BANNED</span>' : ''}</div>
+                                <div class="text-[10px] text-slate-400">@${u.username} • <span class="text-emerald-300 font-bold">${u.followersCount || 0}</span> followers</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="adminToggleOfficial('${u.uid}')" class="px-2.5 py-1 rounded-lg ${isOff ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'} text-[10px] font-bold cursor-pointer">${isOff ? 'Remove Official' : 'Make Official'}</button>
+                            <button onclick="adminToggleVerify('${u.uid}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-bold cursor-pointer">${u.verified ? 'Unverify' : 'Verify'}</button>
+                            <button onclick="adminEditName('${u.uid}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold cursor-pointer">Edit Name</button>
+                            ${u.username !== OFFICIAL_ADMIN_HANDLE ? `<button onclick="adminToggleBan('${u.uid}')" class="px-2.5 py-1 rounded-lg ${u.banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-400'} text-[10px] font-bold cursor-pointer">${u.banned ? 'Unban' : 'Ban'}</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-900">
+                        <span class="text-[10px] text-slate-400 mr-1">Followers:</span>
+                        <button onclick="adminAdjustFollowers('${u.uid}', -100)" class="px-2 py-0.5 rounded bg-slate-800 text-rose-300 text-[10px] font-bold cursor-pointer">-100</button>
+                        <button onclick="adminAdjustFollowers('${u.uid}', -10)" class="px-2 py-0.5 rounded bg-slate-800 text-rose-300 text-[10px] font-bold cursor-pointer">-10</button>
+                        <button onclick="adminAdjustFollowers('${u.uid}', 10)" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 text-[10px] font-bold cursor-pointer">+10</button>
+                        <button onclick="adminAdjustFollowers('${u.uid}', 100)" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 text-[10px] font-bold cursor-pointer">+100</button>
+                        <button onclick="adminAdjustFollowers('${u.uid}', 1000)" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] font-bold cursor-pointer">+1K</button>
+                        <input id="f-set-${u.uid}" type="number" min="0" value="${u.followersCount || 0}" class="w-20 px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-white">
+                        <button onclick="adminSetFollowers('${u.uid}')" class="px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-black cursor-pointer">Set</button>
+                    </div>
+                </div>`;
+            }).join('') || `<div class="text-xs text-slate-500 text-center py-3">কোনো ইউজার পাওয়া যায়নি।</div>`;
+
+            document.getElementById('adm-reports-list').innerHTML = (state.reports || []).length
+                ? state.reports.map(r => `<div class="p-3 rounded-xl bg-slate-950 border border-rose-500/25 flex items-center justify-between gap-2 text-xs"><div><div class="font-bold text-rose-300">${r.reason}</div><div class="text-[10px] text-slate-400">By @${r.reporterUsername} • Target: ${r.targetUid} (${r.targetType})</div>${r.note ? `<div class="text-[11px] text-slate-300 mt-0.5">${r.note}</div>` : ''}</div><button onclick="dismissReport('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold cursor-pointer shrink-0">Resolve</button></div>`).join('')
+                : `<div class="text-xs text-slate-500">কোনো নতুন রিপোর্ট নেই।</div>`;
+
+            document.getElementById('adm-ads-list').innerHTML = (state.ads || []).length
+                ? state.ads.map(ad => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-8 h-8 rounded-lg ${ad.type === 'video' ? 'bg-pink-500/20 text-pink-300' : 'bg-sky-500/20 text-sky-300'} flex items-center justify-center text-xs shrink-0"><i class="fa-solid ${ad.type === 'video' ? 'fa-video' : 'fa-image'}"></i></span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${ad.title}</div><div class="text-[10px] text-slate-400 truncate">${ad.type.toUpperCase()} • ${ad.active !== false ? 'Active' : 'Paused'}</div></div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="toggleSponsoredAd('${ad.id}')" class="px-2 py-1 rounded-lg ${ad.active !== false ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'} text-[10px] font-bold cursor-pointer">${ad.active !== false ? 'Pause' : 'Enable'}</button><button onclick="deleteSponsoredAd('${ad.id}')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-[10px] font-bold cursor-pointer">Delete</button></div></div>`).join('')
+                : `<div class="text-xs text-slate-500 text-center py-3">এখনো কোনো স্পনসরড অ্যাড নেই।</div>`;
+
+            const chatKeys = Object.keys(state.chats);
+            document.getElementById('adm-chats-list').innerHTML = chatKeys.length
+                ? chatKeys.map(k => { const msgs = state.chats[k] || []; const last = msgs[msgs.length - 1]; return `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div class="font-mono text-[10px] text-sky-400 mb-1">Thread: ${k} (${msgs.length} msgs)</div><div class="text-slate-300">Last: ${last ? last.text : '-'}</div></div>`; }).join('')
+                : `<div class="text-xs text-slate-500">কোনো চ্যাট থ্রেড নেই।</div>`;
+        };
+
+        window.adminToggleOfficial = async (uid) => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === uid);
+            if (!u) return;
+            if (u.username === OFFICIAL_ADMIN_HANDLE || u.username === OFFICIAL_TASIN_HANDLE) {
+                return toast('মূল অফিসিয়াল আইডি (@gocial / @tasin) সরানো যাবে না।', 'err');
+            }
+            u.official = !u.official;
+            if (u.official) u.verified = true;
+            saveLocal(); renderAdmin(); renderFeed(); renderExplore();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', uid), { official: u.official, verified: u.verified }); } catch (_) {}
+            toast(u.official ? `@${u.username} এখন Official (Locked Follow)!` : `@${u.username} Official স্ট্যাটাস সরানো হয়েছে।`, 'ok');
+        };
+        window.adminAdjustFollowers = async (uid, delta) => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === uid);
+            if (!u) return;
+            u.followersCount = Math.max(0, (u.followersCount || 0) + delta);
+            if (u.followersCount >= 1000) u.verified = true;
+            saveLocal(); renderAdmin(); renderExplore(); renderProfile();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', uid), { followersCount: u.followersCount, verified: u.verified }); } catch (_) {}
+        };
+        window.adminSetFollowers = async (uid) => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === uid);
+            const inp = document.getElementById(`f-set-${uid}`);
+            if (!u || !inp) return;
+            const val = Math.max(0, parseInt(inp.value, 10) || 0);
+            u.followersCount = val;
+            if (val >= 1000) u.verified = true;
+            saveLocal(); renderAdmin(); renderExplore(); renderProfile();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', uid), { followersCount: val, verified: u.verified }); } catch (_) {}
+            toast(`@${u.username} ফলোয়ার ${val} সেট হয়েছে।`, 'ok');
+        };
+
+        window.dismissReport = async (id) => {
+            state.reports = state.reports.filter(r => r.id !== id);
+            saveLocal(); renderAdmin();
+            if (state.cloudReady && state.db) try { await deleteDoc(doc(state.db, 'reports', id)); } catch (_) {}
+            toast('রিপোর্টটি সমাধান করা হয়েছে।', 'ok');
+        };
+        window.handleAdFileSelect = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            state.selectedAdFile = file;
+            document.getElementById('ad-file-label').textContent = `Selected: ${file.name}`;
+            document.getElementById('ad-type').value = file.type.startsWith('video') ? 'video' : 'image';
+        };
+        window.createSponsoredAd = async (e) => {
+            e.preventDefault();
+            if (!state.isAdmin) return toast('শুধুমাত্র @gocial অ্যাডমিন অ্যাড যুক্ত করতে পারে।', 'err');
+            const title = document.getElementById('ad-title').value.trim();
+            const type = document.getElementById('ad-type').value;
+            const urlInput = document.getElementById('ad-url').value.trim();
+            const caption = document.getElementById('ad-caption').value.trim();
+            const ctaText = document.getElementById('ad-cta-text').value.trim();
+            const ctaLink = document.getElementById('ad-cta-link').value.trim();
+            if (!title) return toast('অ্যাডের নাম দিন!', 'err');
+            if (!urlInput && !state.selectedAdFile) return toast('অ্যাডের URL দিন অথবা ছবি/ভিডিও আপলোড করুন!', 'err');
+            const btn = document.getElementById('btn-add-ad');
+            btn.disabled = true; btn.textContent = 'Publishing...';
+            let mediaUrl = urlInput;
+            if (!mediaUrl && state.selectedAdFile) {
+                const file = state.selectedAdFile;
+                let uploaded = false;
+                if (state.cloudReady && state.storage) {
+                    try { const sRef = ref(state.storage, `ads/${Date.now()}_${file.name}`); await uploadBytes(sRef, file); mediaUrl = await getDownloadURL(sRef); uploaded = true; } catch (_) {}
+                }
+                if (!uploaded) {
+                    if (type === 'image') mediaUrl = await compressImageToDataUrl(file);
+                    else { const key = `ad_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; await idbPutMedia(key, file); mediaUrl = `idb://${key}`; }
+                }
+            }
+            const newAd = { id: 'ad_' + Date.now(), title, type, mediaUrl, caption, ctaText, ctaLink, active: true, createdAt: Date.now() };
+            if (state.cloudReady && state.db && !mediaUrl.startsWith('idb://')) try { await setDoc(doc(state.db, 'gocial_ads', newAd.id), newAd); } catch (_) {}
+            state.ads.unshift(newAd);
+            saveLocal();
+            state.selectedAdFile = null;
+            document.getElementById('ad-form').reset();
+            document.getElementById('ad-file-label').textContent = 'অ্যাডের ছবি বা ভিডিও আপলোড করুন';
+            btn.disabled = false; btn.textContent = '+ Publish Sponsored Ad';
+            renderAdmin(); renderFeed(); renderReels();
+            toast('স্পনসরড অ্যাড ফিডে যুক্ত হয়েছে!', 'ok');
+        };
+        window.toggleSponsoredAd = async (id) => {
+            if (!state.isAdmin) return;
+            const ad = state.ads.find(a => a.id === id);
+            if (!ad) return;
+            ad.active = ad.active === false ? true : false;
+            saveLocal(); renderAdmin(); renderFeed(); renderReels();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'gocial_ads', id), { active: ad.active }); } catch (_) {}
+        };
+        window.deleteSponsoredAd = async (id) => {
+            if (!state.isAdmin) return;
+            state.ads = state.ads.filter(a => a.id !== id);
+            saveLocal(); renderAdmin(); renderFeed(); renderReels();
+            if (state.cloudReady && state.db) try { await deleteDoc(doc(state.db, 'gocial_ads', id)); } catch (_) {}
+            toast('অ্যাড ডিলিট করা হয়েছে।', 'ok');
+        };
+        window.adminToggleVerify = async (uid) => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === uid);
+            if (!u) return;
+            u.verified = !u.verified;
+            saveLocal(); renderAdmin(); renderFeed();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', uid), { verified: u.verified }); } catch (_) {}
+        };
+        window.adminToggleBan = async (uid) => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === uid);
+            if (!u) return;
+            u.banned = !u.banned;
+            saveLocal(); renderAdmin();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', uid), { banned: u.banned }); } catch (_) {}
+        };
+        window.adminEditName = (uid) => {
+            const u = state.users.find(x => x.uid === uid);
+            if (!u) return;
+            state.editTargetUid = uid;
+            document.getElementById('adm-edit-target').textContent = '@' + u.username;
+            document.getElementById('adm-edit-name-input').value = u.name;
+            document.getElementById('modal-admin-edit-name').classList.add('open');
+        };
+        window.confirmAdminEditName = async () => {
+            if (!state.isAdmin) return;
+            const u = state.users.find(x => x.uid === state.editTargetUid);
+            const newName = document.getElementById('adm-edit-name-input').value.trim();
+            if (!u || !newName) return;
+            u.name = newName;
+            saveLocal(); renderAdmin(); renderFeed();
+            if (state.cloudReady && state.db) try { await updateDoc(doc(state.db, 'users', u.uid), { name: u.name }); } catch (_) {}
+            closeModal('modal-admin-edit-name');
+            toast('নাম আপডেট হয়েছে!', 'ok');
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                if (splash) { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 450); }
+            }, 1400);
+            initFirebase();
+            const saved = JSON.parse(localStorage.getItem(LS_SESSION) || 'null');
+            if (saved) {
+                if (saved.isAdmin && saved.verifiedGate) {
+                    state.isAdmin = true;
+                    state.currentUser = { ...DEFAULT_GOCIAL };
+                    ensureOfficialAccountsAndAutoFollow(state.currentUser);
+                    enterApp();
+                } else if (!saved.isAdmin) {
+                    const u = state.users.find(x => x.uid === saved.uid);
+                    if (u && !u.banned) {
+                        state.currentUser = u;
+                        ensureOfficialAccountsAndAutoFollow(state.currentUser);
+                        enterApp();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+              
